@@ -1,0 +1,89 @@
+# ==========================================
+# Django & Python Core Stuff
+# ==========================================
+*.pyc
+*.pyo
+*.pyd
+__pycache__/
+*.cfg
+*.json
+.pytest_cache/
+.coverage
+htmlcov/
+.my_pgpass
+.pg_service.conf
+
+# ==========================================
+# Environments & Packages
+# ==========================================
+.venv/
+venv/
+ENV/
+env/
+bin/
+lib/
+include/
+share/
+pip-log.txt
+pip-delete-this-directory.txt
+/wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# ==========================================
+# Sensitive Configuration (NEVER COMMIT THESE)
+# ==========================================
+.env
+*.env
+.secret
+secrets.json
+sentry_token.txt
+
+# ==========================================
+# Databases & Local Media
+# ==========================================
+# Local SQLite file (if using it for development)
+*.sqlite3
+*.db
+
+# Media uploads (user profile pictures, chat attachments, etc.)
+/media/
+/media_root/
+
+# Static files collected by production commands
+/static_root/
+/staticfiles/
+
+# ==========================================
+# Operating System & IDE Specifics
+# ==========================================
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+Ehthumbs.db
+Desktop.ini
+
+# JetBrains (PyCharm, WebStorm, VS Code)
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+.junie/
+
+# ==========================================
+# Frontend / NodeJS (If you add tailwind/npm later)
+# ==========================================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.eslintcache

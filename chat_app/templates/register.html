@@ -1,0 +1,56 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | Chat App</title>
+    <link rel="stylesheet" href="{% static 'css/register.css' %}">
+    <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+</head>
+<body>
+
+<div class="auth-container">
+    <h2>Create an Account</h2>
+
+    {% if error %}
+        <div class="error">{{ error }}</div>
+    {% elif status == 401 %}
+        <div class="error">Passwords do not match. Please check again.</div>
+    {% elif status == 403 %}
+        <div class="error">Registration failed. Username or email may already be taken.</div>
+    {% endif %}
+
+    <form method="POST" action="{% url 'register' %}">
+        {% csrf_token %}
+
+        <div class="input-group">
+            <label for="username">Username</label>
+            <input id="username" type="text" name="username" placeholder="Choose a username" required>
+        </div>
+
+        <div class="input-group">
+            <label for="email">Email</label>
+            <input id="email" type="email" name="email" placeholder="Enter your email" required>
+        </div>
+
+        <div class="input-group">
+            <label for="password">Password</label>
+            <input id="password" type="password" name="password" placeholder="Create a password" required>
+        </div>
+
+        <div class="input-group">
+            <label for="password_check">Confirm Password</label>
+            <input id="password_check" type="password" name="password_check" placeholder="Verify your password" required>
+        </div>
+
+        <button type="submit">Register</button>
+    </form>
+
+    <div class="link-container">
+        Already have an account? <a href="{% url 'login' %}">Log in here</a>
+    </div>
+</div>
+
+</body>
+</html>

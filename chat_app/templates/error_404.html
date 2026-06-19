@@ -1,0 +1,23 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Page Not Found | Chat App</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+    <link rel="stylesheet" href="{% static 'css/error_404.css' %}">
+</head>
+<body>
+
+<div class="error-container">
+    <h1 class="error-code">404</h1>
+    <h2 class="error-title">Page Not Found</h2>
+    <p class="error-message">
+        The room or conversation profile you are looking for doesn't exist, has been archived, or moved elsewhere.
+    </p>
+    <a href="{% url 'home' %}" class="btn-home">Back to Chat</a>
+</div>
+
+</body>
+</html>

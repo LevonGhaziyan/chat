@@ -1,0 +1,125 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile | Chat App</title>
+    <link rel="stylesheet" href="{% static 'css/profile.css' %}">
+    <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+</head>
+<body>
+
+<div class="profile-container">
+
+    {% if error %}
+        <div class="profile-header" style="text-align: center; margin-bottom: 0;">
+            <h2 style="color: #ef4444; font-size: 2rem; margin-bottom: 0.5rem;">{{ status }}</h2>
+            <p class="username-tag" style="font-size: 1rem; margin-bottom: 2rem;">{{ error }}</p>
+
+            <div class="actions-container" style="width: 100%;">
+                <a href="{% url 'home' %}" class="btn btn-secondary">Back to Chat</a>
+            </div>
+        </div>
+
+    {% else %}
+        <div class="profile-header">
+            {% if user_data.profile_image %}
+                <img id="profile-avatar" src="{{ user_data.profile_image }}" alt="Profile Picture" class="avatar-img">
+            {% else %}
+                <img id="profile-avatar" src="{% static 'images/default-avatar.png' %}" alt="Default Avatar" class="avatar-img">
+            {% endif %}
+
+            {% if request.user.username == user_data.username %}
+                <form class="upload-form" method="POST" action="{% url 'profile_image' user_data.username %}" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <label for="profile_pic_input" class="file-input-label">Change Photo</label>
+                    <input id="profile_pic_input" type="file" name="profile_picture" accept="image/*" onchange="showSubmitButton()">
+
+                    <div id="upload_actions_group" class="action-buttons-group">
+                        <button id="upload_submit" type="submit" class="upload-submit-btn">Save Photo</button>
+                        <button type="button" class="upload-cancel-btn" onclick="cancelImageSelection()">Cancel</button>
+                    </div>
+                </form>
+            {% endif %}
+
+            <h2>
+                {% if user_data.first_name or user_data.last_name %}
+                    {{ user_data.first_name }} {{ user_data.last_name }}
+                {% else %}
+                    {{ user_data.username }}
+                {% endif %}
+            </h2>
+            <p class="username-tag">@{{ user_data.username }}</p>
+        </div>
+
+        {% if request.user.username == user_data.username %}
+            <div class="info-group">
+                <div class="info-label">Email Address</div>
+                <div class="info-value">{{ user_data.email }}</div>
+            </div>
+        {% endif %}
+
+        <div class="info-group">
+            <div class="info-label">First Name</div>
+            {% if user_data.first_name %}
+                <div class="info-value">{{ user_data.first_name }}</div>
+            {% else %}
+                <div class="info-value empty">Not provided</div>
+            {% endif %}
+        </div>
+
+        <div class="info-group">
+            <div class="info-label">Last Name</div>
+            {% if user_data.last_name %}
+                <div class="info-value">{{ user_data.last_name }}</div>
+            {% else %}
+                <div class="info-value empty">Not provided</div>
+            {% endif %}
+        </div>
+
+        <div class="actions-container">
+            {% if request.user.username == user_data.username %}
+                <a href="{% url 'update_profile' user_data.username %}" class="btn btn-primary">Edit Profile</a>
+            {% endif %}
+            <a href="{% url 'home' %}" class="btn btn-secondary">Back to Chat</a>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+    // Safeguard current layout context path fallback variables
+    // Wrap in try/catch or simple check just in case user_data is undefined during an error state
+    const originalAvatarSrc = "{{ user_data.profile_image|default:'' }}" || "{% static 'images/default-avatar.png' %}";
+
+    function showSubmitButton() {
+        const fileInput = document.getElementById('profile_pic_input');
+        const actionsGroup = document.getElementById('upload_actions_group');
+        const avatarImage = document.getElementById('profile-avatar');
+
+        if (fileInput && fileInput.files && fileInput.files[0]) {
+            actionsGroup.style.display = 'flex';
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                avatarImage.src = e.target.result;
+            };
+            reader.readAsDataURL(fileInput.files[0]);
+        }
+    }
+
+    function cancelImageSelection() {
+        const fileInput = document.getElementById('profile_pic_input');
+        const actionsGroup = document.getElementById('upload_actions_group');
+        const avatarImage = document.getElementById('profile-avatar');
+
+        if (fileInput && actionsGroup && avatarImage) {
+            fileInput.value = "";
+            avatarImage.src = originalAvatarSrc;
+            actionsGroup.style.display = 'none';
+        }
+    }
+</script>
+
+</body>
+</html>

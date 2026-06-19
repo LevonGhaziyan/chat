@@ -1,0 +1,151 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat with @{{ target_chat_user.user.username }}</title>
+    <link rel="stylesheet" href="{% static 'css/chat.css' %}">
+    <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+</head>
+<body>
+
+<div class="direct-chat-container">
+
+    <header class="chat-navbar">
+        <div class="recipient-profile-info">
+            {% if target_chat_user.profile_image %}
+                <img src="{{ target_chat_user.profile_image.url }}" alt="Profile Photo" class="avatar-header">
+            {% else %}
+                <img src="{% static 'images/default-avatar.png' %}" alt="Default Profile Photo" class="avatar-header">
+            {% endif %}
+
+            <div class="identity-metadata">
+                <h4>
+                    {% if target_chat_user.user.first_name %}
+                        {{ target_chat_user.user.first_name }} {{ target_chat_user.user.last_name }}
+                    {% else %}
+                        {{ target_chat_user.user.username }}
+                    {% endif %}
+                </h4>
+                <p class="user-status-text">@{{ target_chat_user.user.username }}</p>
+            </div>
+        </div>
+    </header>
+
+    <div id="direct-msg-feed" class="chat-message-feed">
+        {% for message in messages %}
+            <div class="msg-block {% if message.sender.user.id == user.id %}outgoing{% else %}incoming{% endif %}">
+                <div class="bubble-context">
+                    <div class="text-bubble">
+                        {{ message.content }}
+                    </div>
+                    <span class="bubble-timestamp">{{ message.datetime|date:"g:i A" }}</span>
+                </div>
+            </div>
+        {% empty %}
+            <div id="empty-state" class="empty-conversation-state">
+                <p>No messages yet. Say hello to @{{ target_chat_user.user.username }}!</p>
+            </div>
+        {% endfor %}
+    </div>
+
+    <footer class="chat-footer-action-bar">
+        <form id="direct-chat-form" class="chat-console-form" autocomplete="off">
+            <input type="text" id="chat-input" name="content" placeholder="Message @{{ target_chat_user.user.username }}..." required autofocus>
+
+            <button type="submit" class="btn-circle-send" aria-label="Send message">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+            </button>
+        </form>
+    </footer>
+</div>
+
+<script>
+    const feed = document.getElementById('direct-msg-feed');
+    const chatForm = document.getElementById('direct-chat-form');
+    const chatInput = document.getElementById('chat-input');
+    const emptyState = document.getElementById('empty-state');
+
+    // Context user parameters
+    const currentUserId = "{{ user.id }}";
+    const targetUserId = "{{ target_chat_user.user.id }}";
+
+    // Dynamic WebSocket routing setup
+    const wsScheme = window.location.protocol === "https:" ? "wss://" : "ws://";
+    const chatSocket = new WebSocket(
+        `${wsScheme}${window.location.host}/ws/chat/${targetUserId}/`
+    );
+
+    // Automated list scrolling control
+    function scrollToBottom() {
+        if (feed) {
+            feed.scrollTop = feed.scrollHeight;
+        }
+    }
+    scrollToBottom(); // Invoked instantly on page load
+
+    // 1. WebSocket Live Stream Receiver
+    chatSocket.onmessage = function(e) {
+        const data = JSON.parse(e.data);
+
+        // Remove the empty conversation message layout if visible
+        if (emptyState) {
+            emptyState.remove();
+        }
+
+        // Assign right-side alignment if current user matches message sender ID
+        const messageTypeClass = (data.sender_id == currentUserId) ? 'outgoing' : 'incoming';
+
+        // FAIL-SAFE MANUAL TIME CONVERTER
+        // Bypasses browser region overrides to strictly build an exact "g:i A" structure
+        const now = new Date();
+        let hours = now.getHours();
+        const minutes = now.getMinutes().toString().padStart(2, '0');
+        const ampm = hours >= 12 ? 'PM' : 'AM';
+
+        hours = hours % 12;
+        hours = hours ? hours : 12; // Formats the hour '0' to '12'
+
+        const timeString = `${hours}:${minutes} ${ampm}`;
+
+        // Construct complete DOM snippet wrapper
+        const messageHtml = `
+            <div class="msg-block ${messageTypeClass}">
+                <div class="bubble-context">
+                    <div class="text-bubble">
+                        ${data.message}
+                    </div>
+                    <span class="bubble-timestamp">${timeString}</span>
+                </div>
+            </div>
+        `;
+
+        feed.insertAdjacentHTML('beforeend', messageHtml);
+        scrollToBottom();
+    };
+
+    chatSocket.onclose = function(e) {
+        console.error('Chat connection dropped unexpectedly.');
+    };
+
+    // 2. Form Input Submission Pipeline
+    chatForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const messageText = chatInput.value.trim();
+
+        if (messageText && chatSocket.readyState === WebSocket.OPEN) {
+            chatSocket.send(JSON.stringify({
+                'message': messageText
+            }));
+            chatForm.reset();
+        }
+    });
+</script>
+
+</body>
+</html>
