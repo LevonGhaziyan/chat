@@ -1,0 +1,1 @@
+from .one_to_one_chat import OneToOneChatConsumer

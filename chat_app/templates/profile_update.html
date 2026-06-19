@@ -1,0 +1,87 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Profile | Chat App</title>
+    <link rel="stylesheet" href="{% static 'css/profile_update.css' %}">
+    <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+</head>
+<body>
+
+<div class="profile-container">
+    <div class="profile-header">
+        <form class="upload-form" method="POST" action="{% url 'profile_image' user.username %}" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            {% if user.chatuser.profile_image %}
+                <img id="edit-avatar-preview" src="{{ user.chatuser.profile_image.url }}" alt="Profile Picture" class="avatar-img">
+            {% else %}
+                <img id="edit-avatar-preview" src="{% static 'images/default-avatar.png' %}" alt="Default Avatar" class="avatar-img">
+            {% endif %}
+
+            <label for="id_profile_picture" class="file-input-label">Change Photo</label>
+            <input type="file" id="id_profile_picture" name="profile_picture" accept="image/*" onchange="previewAndSubmitAvatar(this)">
+            <span id="file-name-help" class="upload-status-text" style="display: none;">Uploading...</span>
+        </form>
+
+        <h2>Update Profile</h2>
+        <p class="username-tag">@{{ user.username }}</p>
+    </div>
+
+    <form class="edit-profile-form" method="POST" action="{% url 'update_profile' user.username %}">
+        {% csrf_token %}
+
+        <div class="info-group">
+            <div class="info-label">Email Address</div>
+            <input type="email" class="form-control field-disabled" value="{{ user.email }}" disabled>
+        </div>
+
+        <div class="info-group">
+            <div class="info-label">First Name</div>
+            <input type="text" name="first_name" class="form-control" value="{{ user.first_name|default:'' }}" placeholder="Not provided">
+        </div>
+
+        <div class="info-group">
+            <div class="info-label">Last Name</div>
+            <input type="text" name="last_name" class="form-control" value="{{ user.last_name|default:'' }}" placeholder="Not provided">
+        </div>
+
+        <div class="actions-container">
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+            <a href="{% url 'profile' username=user.username %}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Live frontend image selection previewer & instant submitter
+    function previewAndSubmitAvatar(input) {
+        const previewElement = document.getElementById('edit-avatar-preview');
+        const helpText = document.getElementById('file-name-help');
+        const changeLabel = document.querySelector('.file-input-label');
+
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+
+            reader.onload = function(e) {
+                previewElement.src = e.target.result;
+            };
+
+            reader.readAsDataURL(input.files[0]);
+
+            // Toggle active uploading elements visually
+            if (changeLabel) changeLabel.style.display = 'none';
+            if (helpText) helpText.style.display = 'block';
+
+            // Submit the standalone image form immediately upon selection
+            setTimeout(() => {
+                input.form.submit();
+            }, 400);
+        }
+    }
+</script>
+
+</body>
+</html>
