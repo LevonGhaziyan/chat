@@ -150,9 +150,11 @@ MEDIA_URL = '/media/'
 ASGI_APPLICATION = 'chat.asgi.application'
 CHANNEL_LAYERS = {
     "default": {
-        "BACKEND": "channels_redis.core.RedisChannelLayer",
-        "hosts": ["redis://127.0.0.1:6379/0"],
-        "capacity": 1500,
-        "expiry": 60,
+        # 💡 Switch core.RedisChannelLayer to pubsub.RedisPubSubChannelLayer
+        "BACKEND": "channels_redis.pubsub.RedisPubSubChannelLayer",
+        "CONFIG": {
+            # Use the explicit IPv4 address string to prevent localhost DNS round-trips
+            "hosts": ["redis://127.0.0.1:6379/0"],
+        },
     },
 }
