@@ -10,10 +10,9 @@ class Profile:
     context = {}
 
     def indentify(self) -> bool:
-        username = self.request.user.username
         try:
             self.user = self.request.user
-            self.chat_user = ChatUser.objects.get(user=self.user)
+            self.chat_user = self.user.chatuser
         # continue
         except Exception:
             return False

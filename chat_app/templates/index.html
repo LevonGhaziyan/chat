@@ -4,137 +4,74 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Messages | Chat App</title>
+    <title>Chat Dashboard</title>
     <link rel="stylesheet" href="{% static 'css/index.css' %}">
-    <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
 </head>
 <body>
 
-<div class="chat-wrapper">
-    <aside class="chat-sidebar">
-        <header class="sidebar-header">
-            <div class="user-profile-anchor">
-                <a href="{% url 'profile' username=user.username %}">
-                    {% if user.chatuser.profile_image %}
-                        <img src="{{ user.chatuser.profile_image.url }}" alt="My Profile" class="avatar-small">
-                    {% else %}
-                        <img src="{% static 'images/default-avatar.png' %}" alt="My Profile" class="avatar-small">
-                    {% endif %}
-                </a>
-                <div class="header-titles">
-                    <h3>Chats</h3>
-                    <p class="user-handle">@{{ user.username }}</p>
-                </div>
-            </div>
-        </header>
+    <div class="dashboard-wrapper">
 
-        <div class="rooms-list-container">
-            <a href="#" class="room-item active">
-                <img src="{% static 'images/default-avatar.png' %}" alt="Room Avatar" class="avatar-medium">
-                <div class="room-details">
-                    <div class="room-title-row">
-                        <span class="room-name">Global Lounge</span>
-                        <span class="room-time">4:08 PM</span>
-                    </div>
-                    <p class="room-preview-text">Alex: Let's test out the database speed...</p>
-                </div>
-            </a>
-
-            <a href="#" class="room-item">
-                <img src="{% static 'images/default-avatar.png' %}" alt="Room Avatar" class="avatar-medium">
-                <div class="room-details">
-                    <div class="room-title-row">
-                        <span class="room-name">Django Developers</span>
-                        <span class="room-time">Yesterday</span>
-                    </div>
-                    <p class="room-preview-text">Sarah: The profile template styling looks perfect!</p>
-                </div>
-            </a>
-        </div>
-    </aside>
-
-    <main class="chat-main-window">
-        <header class="chat-window-header">
-            <div class="target-chat-identity">
-                <img src="{% static 'images/default-avatar.png' %}" alt="Active Room" class="avatar-medium">
-                <div>
-                    <h4>Global Lounge</h4>
-                    <span class="active-status-indicator">Online</span>
-                </div>
-            </div>
-        </header>
-
-        <div id="message-feed" class="messages-feed-area">
-            <div class="message-row incoming">
-                <img src="{% static 'images/default-avatar.png' %}" alt="Sender Avatar" class="avatar-msg-tick">
-                <div class="message-content-wrapper">
-                    <span class="msg-sender-name">Sarah Jenkins</span>
-                    <div class="message-bubble">
-                        Hey there! Did you implement the ScyllaDB cluster backend for this room yet?
-                    </div>
-                    <span class="msg-timestamp">4:05 PM</span>
-                </div>
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>Active Conversations</h2>
             </div>
 
-            <div class="message-row outgoing">
-                <div class="message-content-wrapper">
-                    <div class="message-bubble">
-                        Yes! Just tested it. The database reads are instantaneous, running at single-digit milliseconds!
+            <ul class="chat-list">
+                {% if active_chat_users %}
+                    {% for profile in active_chat_users %}
+                        <li>
+                            <a href="{% url 'chat' username=profile.user.username %}" class="chat-item">
+                                <div class="avatar-wrapper">
+                                    {% if profile.profile_image %}
+                                        <img src="{{ profile.profile_image.url }}" alt="{{ profile.user.username }}" class="avatar">
+                                    {% else %}
+                                        <div class="avatar">{{ profile.user.username|slice:":1"|upper }}</div>
+                                    {% endif %}
+                                </div>
+                                <div class="chat-info">
+                                    <strong>{{ profile.user.username }}</strong>
+                                </div>
+                            </a>
+                        </li>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state">
+                        <p>No chat history yet.</p>
+                        <p class="empty-subtext">Select a user on the right to talk!</p>
                     </div>
-                    <span class="msg-timestamp">4:06 PM</span>
+                {% endif %}
+            </ul>
+        </aside>
+
+        <main class="main-panel">
+            <h2>Find Users to Chat With</h2>
+
+            {% if available_chat_users %}
+                <div class="discovery-grid">
+                    {% for profile in available_chat_users %}
+                        <div class="user-card">
+                            {% if profile.profile_image %}
+                                <img src="{{ profile.profile_image.url }}" alt="{{ profile.user.username }}" class="avatar">
+                            {% else %}
+                                <div class="avatar">{{ profile.user.username|slice:":1"|upper }}</div>
+                            {% endif %}
+
+                            <h3>{{ profile.user.username }}</h3>
+
+                            <a href="{% url 'chat' username=profile.user.username %}" class="btn-message">
+                                Start Chat
+                            </a>
+                        </div>
+                    {% endfor %}
                 </div>
-            </div>
-
-            <div id="typing-indicator" class="message-row incoming" style="display: none;">
-                <img src="{% static 'images/default-avatar.png' %}" alt="Sender Avatar" class="avatar-msg-tick">
-                <div class="message-content-wrapper">
-                    <div class="message-bubble typing-dots">
-                        <span></span><span></span><span></span>
-                    </div>
+            {% else %}
+                <div class="empty-state">
+                    <p>There are no other registered users on the system right now.</p>
                 </div>
-            </div>
-        </div>
+            {% endif %}
+        </main>
 
-        <footer class="chat-input-footer">
-            <form id="chat-input-form" class="chat-input-form" autocomplete="off">
-                <input type="text" id="chat-raw-input" placeholder="Type a message..." required>
-                <button type="submit" class="btn-send-message">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
-                </button>
-            </form>
-        </footer>
-    </main>
-</div>
-
-<script>
-    // Force conversational log feeds to always load pinned to bottom automatically
-    const messageFeed = document.getElementById('message-feed');
-    if (messageFeed) {
-        messageFeed.scrollTop = messageFeed.scrollHeight;
-    }
-
-    // Interactive element dummy interceptor logic to simulate live message adding
-    document.getElementById('chat-input-form').addEventListener('submit', function(e) {
-        e.preventDefault();
-        const inputField = document.getElementById('chat-raw-input');
-        const textValue = inputField.value.trim();
-
-        if (textValue) {
-            const timeNow = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
-            const newMsgHtml = `
-                <div class="message-row outgoing">
-                    <div class="message-content-wrapper">
-                        <div class="message-bubble">${textValue}</div>
-                        <span class="msg-timestamp">${timeNow}</span>
-                    </div>
-                </div>
-            `;
-            messageFeed.insertAdjacentHTML('beforeend', newMsgHtml);
-            inputField.value = '';
-            messageFeed.scrollTop = messageFeed.scrollHeight;
-        }
-    });
-</script>
+    </div>
 
 </body>
 </html>

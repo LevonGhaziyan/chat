@@ -16,17 +16,16 @@ class ChatView(LoginRequiredMixin, View):
         self.contex = {}
 
     def identify(self) -> bool:
-        # try:
-        self.user = self.request.user
-        self.chat_user = ChatUser.objects.get(user=self.user)
+        try:
+            self.user = self.request.user
+            self.chat_user = self.user.chatuser
 
-        self.target_user = User.objects.get(username=self.target_username)
-        self.target_chat_user = ChatUser.objects.get(user=self.target_user)
-        # except Exception:
-        #     return False
-        # else:
-        #     return True
-        return True
+            self.target_user = User.objects.get(username=self.target_username)
+            self.target_chat_user = ChatUser.objects.get(user=self.target_user)
+        except Exception:
+            return False
+        else:
+            return True
 
     def get_values_from_db(self) -> bool:
         try:
