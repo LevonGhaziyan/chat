@@ -4,74 +4,134 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chat Dashboard</title>
-    <link rel="stylesheet" href="{% static 'css/index.css' %}">
+    <title>Chat with {{ recipient_profile.user.username }}</title>
+    <link rel="stylesheet" href="{% static 'css/chat.css' %}">
 </head>
 <body>
 
-    <div class="dashboard-wrapper">
+    <div class="direct-chat-container">
 
-        <aside class="sidebar">
-            <div class="sidebar-header">
-                <h2>Active Conversations</h2>
-            </div>
-
-            <ul class="chat-list">
-                {% if active_chat_users %}
-                    {% for profile in active_chat_users %}
-                        <li>
-                            <a href="{% url 'chat' username=profile.user.username %}" class="chat-item">
-                                <div class="avatar-wrapper">
-                                    {% if profile.profile_image %}
-                                        <img src="{{ profile.profile_image.url }}" alt="{{ profile.user.username }}" class="avatar">
-                                    {% else %}
-                                        <div class="avatar">{{ profile.user.username|slice:":1"|upper }}</div>
-                                    {% endif %}
-                                </div>
-                                <div class="chat-info">
-                                    <strong>{{ profile.user.username }}</strong>
-                                </div>
-                            </a>
-                        </li>
-                    {% endfor %}
+        <header class="chat-navbar">
+            <div class="recipient-profile-info">
+                {% if recipient_profile.profile_image %}
+                    <img src="{{ recipient_profile.profile_image.url }}" alt="{{ recipient_profile.user.username }}" class="avatar-header">
                 {% else %}
-                    <div class="empty-state">
-                        <p>No chat history yet.</p>
-                        <p class="empty-subtext">Select a user on the right to talk!</p>
+                    <div class="avatar-header" style="background: #0f172a; display: flex; align-items: center; justify-content: center; font-weight: bold; color: var(--text-muted);">
+                        {{ recipient_profile.user.username|slice:":1"|upper }}
                     </div>
                 {% endif %}
-            </ul>
-        </aside>
-
-        <main class="main-panel">
-            <h2>Find Users to Chat With</h2>
-
-            {% if available_chat_users %}
-                <div class="discovery-grid">
-                    {% for profile in available_chat_users %}
-                        <div class="user-card">
-                            {% if profile.profile_image %}
-                                <img src="{{ profile.profile_image.url }}" alt="{{ profile.user.username }}" class="avatar">
-                            {% else %}
-                                <div class="avatar">{{ profile.user.username|slice:":1"|upper }}</div>
-                            {% endif %}
-
-                            <h3>{{ profile.user.username }}</h3>
-
-                            <a href="{% url 'chat' username=profile.user.username %}" class="btn-message">
-                                Start Chat
-                            </a>
-                        </div>
-                    {% endfor %}
+                <div class="identity-metadata">
+                    <h4>{{ recipient_profile.user.username }}</h4>
+                    <p class="user-status-text">Active Thread</p>
                 </div>
+            </div>
+        </header>
+
+        <main class="chat-message-feed" id="message-feed">
+            {% if messages %}
+                {% for msg in messages %}
+                    <div class="msg-block {% if msg.sender == request.user.chatuser %}outgoing{% else %}incoming{% endif %}">
+                        <div class="bubble-context">
+                            <div class="text-bubble">
+                                {{ msg.content }}
+                            </div>
+                            <span class="bubble-timestamp">
+                                {{ msg.datetime|date:"H:i" }}
+                            </span>
+                        </div>
+                    </div>
+                {% endfor %}
             {% else %}
-                <div class="empty-state">
-                    <p>There are no other registered users on the system right now.</p>
+                <div class="empty-conversation-state" id="empty-state">
+                    <p>No messages exchanged yet. Send a message to start the conversation!</p>
                 </div>
             {% endif %}
         </main>
 
+        <footer class="chat-footer-action-bar">
+            <form class="chat-console-form" id="chat-form" onsubmit="return false;">
+                <input type="text" id="chat-input" placeholder="Type a secure message..." autocomplete="off" required>
+                <button type="submit" class="btn-circle-send" id="send-btn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="22" y1="2" x2="11" y2="13"></line>
+                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                    </svg>
+                </button>
+            </form>
+        </footer>
+
     </div>
+
+    <script>
+        // Use the string username variable directly to match your URL config paths
+        const recipientUsername = "{{ recipient_profile.user.username }}";
+        const currentWSProtocol = window.location.protocol === 'https:' ? 'wss://' : 'ws://';
+
+        // Dynamically constructs: wss://domain.com/ws/chat/username/
+        const socketUrl = currentWSProtocol + window.location.host + '/ws/chat/' + recipientUsername + '/';
+
+        const chatSocket = new WebSocket(socketUrl);
+        const messageFeed = document.getElementById('message-feed');
+        const chatForm = document.getElementById('chat-form');
+        const chatInput = document.getElementById('chat-input');
+        const emptyState = document.getElementById('empty-state');
+
+        // Automatically scroll to the bottom of the feed on initial load
+        function scrollToBottom() {
+            messageFeed.scrollTop = messageFeed.scrollHeight;
+        }
+        scrollToBottom();
+
+        // Handle incoming messages from Channels
+        chatSocket.onmessage = function(e) {
+            const data = JSON.parse(e.data);
+
+            // Remove empty state placeholder if it exists
+            if (emptyState) {
+                emptyState.remove();
+            }
+
+            // Determine if the message context block is incoming or outgoing
+            const isOutgoing = data.sender === "{{ request.user.username }}";
+            const blockClass = isOutgoing ? 'outgoing' : 'incoming';
+
+            // Construct new message container element node
+            const msgBlock = document.createElement('div');
+            msgBlock.className = `msg-block ${blockClass}`;
+
+            // Generate clean timestamp strings client side
+            const now = new Date();
+            const timeString = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+
+            msgBlock.innerHTML = `
+                <div class="bubble-context">
+                    <div class="text-bubble">${data.message}</div>
+                    <span class="bubble-timestamp">${timeString}</span>
+                </div>
+            `;
+
+            messageFeed.appendChild(msgBlock);
+            scrollToBottom();
+        };
+
+        // Handle structural system disconnects
+        chatSocket.onclose = function(e) {
+            console.error('Chat connection dropped unexpectedly.');
+        };
+
+        // Handle outbound form submissions
+        chatForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const messageText = chatInput.value.trim();
+
+            if (messageText && chatSocket.readyState === WebSocket.OPEN) {
+                chatSocket.send(JSON.stringify({
+                    'message': messageText
+                }));
+                chatInput.value = '';
+            }
+        });
+    </script>
 
 </body>
 </html>
