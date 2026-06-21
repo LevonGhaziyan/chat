@@ -24,7 +24,7 @@ SECRET_KEY = 'django-insecure-rl3ks7_@hro%ks6l43vuml2o7%$4fb2v5!q-oo6*@&n92&5#^b
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ["localhost"]
+ALLOWED_HOSTS = ["localhost", "lghomeserver.duckdns.org"]
 
 # Application definition
 
@@ -38,17 +38,29 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'chat_app',
     'simple_history',
+    'corsheaders',
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
-    'django.middleware.csrf.CsrfViewMiddleware',
+    'corsheaders.middleware.CorsMiddleware',
+#    'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'simple_history.middleware.HistoryRequestMiddleware',
+]
+
+CORS_ALLOWED_ORIGINS = [
+    "http://localhost:8000",
+    "http://127.0.0.1:8000",
+    "https://lghomeserver.duckdns.org",
+]
+
+CSRF_TRUSTED_ORIGINS = [
+    'https://lghomeserver.duckdns.org',
 ]
 
 ROOT_URLCONF = 'chat.urls'
@@ -79,7 +91,7 @@ DATABASES = {
         "ENGINE": "django.db.backends.postgresql",
         "OPTIONS": {
             "service": "db",
-            "passfile": ".postgres",
+            "passfile": "/var/www/chat/.my_pgpass",
         },
     }
 }
@@ -116,12 +128,17 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/4.2/howto/static-files/
 
-STATIC_URL = 'static/'
+
+STATIC_URL = '/static/'
+
+# 1. Source folders (Where you write your CSS/JS files)
 STATICFILES_DIRS = [
-    BASE_DIR / "static",
+    os.path.join(BASE_DIR, 'static'), 
 ]
-# Default primary key field type
-# https://docs.djangoproject.com/en/4.2/ref/settings/#default-auto-field
+
+# 2. Production folder (Must be separate from the one above!)
+STATIC_ROOT = os.path.join(BASE_DIR, 'static_root')
+
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
