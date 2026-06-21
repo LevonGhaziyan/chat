@@ -203,7 +203,8 @@ body {
         border-radius: 0;
         box-shadow: none;
         padding: 1rem;
-        min-height: 100vh;
+        /* use dynamic viewport height to avoid iOS address bar issues */
+        min-height: calc(var(--vh, 1vh) * 100);
         width: 100%;
         max-width: 100%;
         box-sizing: border-box;

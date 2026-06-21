@@ -14,7 +14,8 @@ body {
     font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
     margin: 0;
     padding: 0;
-    height: 100vh;
+    /* prefer dynamic viewport unit to avoid mobile chrome collapsing headers */
+    height: calc(var(--vh, 1vh) * 100);
     display: flex;
     justify-content: center;
     align-items: center;

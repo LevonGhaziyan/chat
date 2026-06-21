@@ -4,6 +4,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        (function(){
+            function setVh(){document.documentElement.style.setProperty('--vh', (window.innerHeight*0.01)+'px');}
+            setVh();window.addEventListener('resize', setVh);
+        })();
+    </script>
     <title>Chat with {{ target_chat_user.user.username }}</title>
     <link rel="stylesheet" href="{% static 'css/chat.css' %}">
 </head>
