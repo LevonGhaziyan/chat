@@ -1,0 +1,10 @@
+# Requirements for this Django chat project
+Django==4.2.30
+daphne
+channels
+channels-redis
+asgiref
+django-simple-history
+psycopg2-binary
+Pillow
+redis
