@@ -203,3 +203,39 @@ body {
 ::-webkit-scrollbar { width: 5px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 10px; }
+
+/* Mobile responsive adjustments */
+@media (max-width: 600px) {
+    .direct-chat-container {
+        max-width: 100%;
+        height: 100vh;
+        border-left: none;
+        border-right: none;
+    }
+
+    .chat-navbar {
+        height: 56px;
+        padding: 0 0.75rem;
+    }
+
+    .avatar-header { width: 36px; height: 36px; }
+    .identity-metadata h4 { font-size: 0.95rem; }
+    .user-status-text { font-size: 0.7rem; }
+
+    .chat-message-feed { padding: 0.75rem; gap: 0.6rem; }
+    .msg-block { max-width: 100%; }
+    .text-bubble { font-size: 0.9rem; padding: 0.6rem 0.9rem; border-radius: 14px; }
+
+    .chat-footer-action-bar { padding: 0.75rem; position: sticky; bottom: 0; }
+    .chat-console-form { padding: 0.25rem 0.5rem 0.25rem 0.75rem; border-radius: 20px; }
+    .chat-console-form input { font-size: 0.95rem; }
+    .btn-circle-send { width: 34px; height: 34px; }
+
+    ::-webkit-scrollbar { width: 6px; }
+}
+
+@media (max-width: 360px) {
+    .chat-navbar { height: 52px; }
+    .identity-metadata h4 { font-size: 0.9rem; }
+    .text-bubble { font-size: 0.88rem; padding: 0.5rem 0.8rem; }
+}

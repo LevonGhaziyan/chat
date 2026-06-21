@@ -186,3 +186,32 @@ body {
 ::-webkit-scrollbar { width: 5px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 10px; }
+
+/* Mobile / tablet layout adjustments */
+@media (max-width: 900px) {
+    .dashboard-wrapper {
+        flex-direction: column;
+        height: auto;
+        padding-bottom: 24px;
+    }
+
+    .sidebar {
+        max-width: 100%;
+        min-width: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .main-panel {
+        padding: 16px;
+        height: auto;
+    }
+
+    .user-card { padding: 16px; }
+}
+
+@media (max-width: 440px) {
+    .dashboard-wrapper { width: 96vw; }
+    .avatar { width: 48px; height: 48px; }
+    .user-card .avatar { width: 56px; height: 56px; }
+}

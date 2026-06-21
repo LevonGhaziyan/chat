@@ -98,3 +98,17 @@ body {
         transform: scale(0.98);
     }
 }
+
+/* Mobile tweaks for error page */
+@media (max-width: 440px) {
+    .error-container {
+        padding: 1rem;
+        border-radius: 8px;
+        max-width: 100%;
+        width: 94vw;
+    }
+
+    .error-code { font-size: 4rem; }
+    .error-title { font-size: 1.15rem; }
+    .error-message { font-size: 0.9rem; }
+}

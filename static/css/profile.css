@@ -196,11 +196,64 @@ body {
 }
 
 /* Mobile Devices Screen Optimization */
-@media (max-width: 440px) {
+@media (max-width: 600px) {
+    body { align-items: flex-start; padding-top: 3vh; }
+
     .profile-container {
         border-radius: 0;
         box-shadow: none;
-        padding: 1.5rem;
+        padding: 1rem;
         min-height: 100vh;
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
     }
+
+    .profile-header {
+        padding-top: 0.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .avatar-img {
+        width: 64px;
+        height: 64px;
+        margin-bottom: 0.75rem;
+    }
+
+    .profile-header h2 { font-size: 1.25rem; }
+    .username-tag { font-size: 0.85rem; }
+
+    .upload-form {
+        flex-direction: row;
+        gap: 0.5rem;
+        align-items: center;
+        width: 100%;
+    }
+
+    .file-input-label { font-size: 0.9rem; }
+
+    .action-buttons-group {
+        display: flex; /* ensure visible on mobile when file selected */
+        gap: 0.5rem;
+        margin-top: 0.5rem;
+        width: 100%;
+    }
+
+    .upload-submit-btn, .upload-cancel-btn, .btn {
+        flex: 1;
+        padding: 0.6rem;
+        font-size: 0.95rem;
+    }
+
+    .info-group { padding: 0.9rem; }
+
+    .actions-container { gap: 0.5rem; margin-top: 1rem; }
+
+    .btn { padding: 0.65rem; font-size: 0.95rem; border-radius: 6px; }
+}
+
+@media (max-width: 360px) {
+    .avatar-img { width: 56px; height: 56px; }
+    .profile-header h2 { font-size: 1.1rem; }
+    .info-group { padding: 0.75rem; }
 }
