@@ -142,6 +142,11 @@
                         'message': messageText
                     }));
                     chatInput.value = '';
+
+                    // Keep focus on the input so mobile keyboard stays open
+                    setTimeout(function(){
+                        try { chatInput.focus(); chatInput.setSelectionRange(chatInput.value.length, chatInput.value.length); } catch (err) { /* ignore */ }
+                    }, 60);
                 }
             }
             // If the socket connection is broken/down, it falls back to your view's POST form redirection
