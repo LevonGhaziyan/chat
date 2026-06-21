@@ -18,6 +18,11 @@
     <div class="direct-chat-container">
 
         <header class="chat-navbar">
+            <a href="{% url 'home' %}" class="back-link" title="Back to conversations" aria-label="Back to conversations">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+            </a>
             <div class="recipient-profile-info">
                 {% if target_chat_user.profile_image %}
                     <img src="{{ target_chat_user.profile_image.url }}" alt="{{ target_chat_user.user.username }}" class="avatar-header">
@@ -27,7 +32,14 @@
                     </div>
                 {% endif %}
                 <div class="identity-metadata">
-                    <h4>{{ target_chat_user.user.username }}</h4>
+                    <h4>
+                        {% if target_chat_user.user.first_name or target_chat_user.user.last_name %}
+                            {{ target_chat_user.user.first_name }} {{ target_chat_user.user.last_name }}
+                        {% else %}
+                            {{ target_chat_user.user.username }}
+                        {% endif %}
+                    </h4>
+                    <p class="username-tag">@{{ target_chat_user.user.username }}</p>
                     <p class="user-status-text">Active Thread</p>
                 </div>
             </div>

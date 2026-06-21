@@ -4,6 +4,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        (function(){
+            function setVh(){document.documentElement.style.setProperty('--vh', (window.innerHeight*0.01)+'px');}
+            setVh();window.addEventListener('resize', setVh);
+        })();
+    </script>
     <title>Chat Dashboard</title>
     <link rel="stylesheet" href="{% static 'css/index.css' %}">
 </head>
@@ -13,6 +19,22 @@
 
         <aside class="sidebar">
             <div class="sidebar-header">
+                {% if request.user.is_authenticated %}
+                <div class="sidebar-user">
+                    {% if request.user.chatuser.profile_image %}
+                        <a href="{% url 'profile' username=request.user.username %}">
+                            <img src="{{ request.user.chatuser.profile_image.url }}" alt="{{ request.user.username }}" class="sidebar-avatar">
+                        </a>
+                    {% else %}
+                        <a href="{% url 'profile' username=request.user.username %}">
+                            <img src="{% static 'images/default-avatar.png' %}" alt="{{ request.user.username }}" class="sidebar-avatar">
+                        </a>
+                    {% endif %}
+                    <div class="sidebar-user-meta">
+                        <a class="sidebar-username" href="{% url 'profile' username=request.user.username %}">{{ request.user.username }}</a>
+                    </div>
+                </div>
+                {% endif %}
                 <h2>Active Conversations</h2>
             </div>
 
