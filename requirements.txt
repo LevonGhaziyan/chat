@@ -9,3 +9,4 @@ django-simple-history
 psycopg2-binary
 Pillow
 redis
+python-dotenv

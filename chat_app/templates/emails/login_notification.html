@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Login Alert</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 0;
+        }
+        .email-container {
+            max-width: 600px;
+            margin: 20px auto;
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+        .content {
+            padding: 30px;
+        }
+        .greeting {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .details-box {
+            background-color: #f9f9f9;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .detail-item {
+            margin: 10px 0;
+            font-size: 14px;
+        }
+        .detail-label {
+            font-weight: bold;
+            color: #667eea;
+            display: inline-block;
+            width: 120px;
+        }
+        .info-text {
+            background-color: #e7f3ff;
+            border: 1px solid #b3d9ff;
+            border-radius: 4px;
+            padding: 12px;
+            margin: 15px 0;
+            font-size: 14px;
+            color: #004085;
+        }
+        .footer {
+            background-color: #f4f4f4;
+            padding: 20px;
+            text-align: center;
+            font-size: 12px;
+            color: #666;
+            border-top: 1px solid #ddd;
+        }
+    </style>
+</head>
+<body>
+    <div class="email-container">
+        <div class="header">
+            <h1>🔐 User Login Alert</h1>
+            <p>A user has logged into their account</p>
+        </div>
+        
+        <div class="content">
+            <div class="greeting">
+                Hello Owner,
+            </div>
+            
+            <p>This is a notification that a user has successfully logged into their account. Here are the details:</p>
+            
+            <div class="details-box">
+                <div class="detail-item">
+                    <span class="detail-label">Username:</span>
+                    <span>{{ username }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Login Time:</span>
+                    <span>{{ login_time }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">IP Address:</span>
+                    <span>{{ ip_address }}</span>
+                </div>
+            </div>
+            
+            <div class="info-text">
+                <strong>ℹ️ Owner Information:</strong> This is an automated alert to keep you informed about user activities on your Chat Application.
+            </div>
+            
+            <p>This is an automated notification. Please do not reply to this email.</p>
+        </div>
+        
+        <div class="footer">
+            <p>&copy; 2024 Chat Application. All rights reserved.</p>
+            <p>If you have any questions, please contact us at support@example.com</p>
+        </div>
+    </div>
+</body>
+</html>

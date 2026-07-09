@@ -1,0 +1,59 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        (function(){
+            function setVh(){document.documentElement.style.setProperty('--vh', (window.innerHeight*0.01)+'px');}
+            setVh();window.addEventListener('resize', setVh);
+        })();
+    </script>
+    <title>Verify Email | Chat App</title>
+    <link rel="stylesheet" href="{% static 'css/register.css' %}">
+    <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+</head>
+<body>
+
+<div class="auth-container">
+    <h2>Verify Your Email</h2>
+
+    {% if error %}
+        <div class="error">{{ error }}</div>
+    {% elif status == 401 %}
+        <div class="error">Invalid or expired verification code. Please try again.</div>
+    {% endif %}
+
+    <p style="text-align: center; margin: 20px 0;">
+        We've sent a 6-digit verification code to <strong>{{ email }}</strong>
+    </p>
+
+    <form method="POST" action="{% url 'verify_email' %}">
+        {% csrf_token %}
+        <input type="hidden" name="email" value="{{ email }}">
+
+        <div class="input-group">
+            <label for="otp">Verification Code</label>
+            <input 
+                id="otp" 
+                type="text" 
+                name="otp" 
+                placeholder="Enter 6-digit code" 
+                maxlength="6"
+                pattern="[0-9]{6}"
+                required
+                autofocus>
+        </div>
+
+        <button type="submit">Verify Email</button>
+    </form>
+
+    <div class="link-container" style="text-align: center; margin-top: 30px;">
+        <p style="color: #666; font-size: 14px;">Didn't receive the code? Check your spam folder.</p>
+        <a href="{% url 'register' %}">Back to registration</a>
+    </div>
+</div>
+
+</body>
+</html>

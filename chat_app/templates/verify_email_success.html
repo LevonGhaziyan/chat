@@ -1,0 +1,36 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        (function(){
+            function setVh(){document.documentElement.style.setProperty('--vh', (window.innerHeight*0.01)+'px');}
+            setVh();window.addEventListener('resize', setVh);
+        })();
+    </script>
+    <title>Email Verified | Chat App</title>
+    <link rel="stylesheet" href="{% static 'css/register.css' %}">
+    <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+</head>
+<body>
+
+<div class="auth-container">
+    <h2>✓ Email Verified!</h2>
+
+    <div class="success" style="color: green; padding: 15px; background-color: #d4edda; border: 1px solid #c3e6cb; border-radius: 4px; margin-bottom: 20px; text-align: center;">
+        {{ success }}
+    </div>
+
+    <p style="text-align: center; margin: 20px 0;">
+        Your account has been successfully created and verified.
+    </p>
+
+    <div class="link-container" style="text-align: center; margin-top: 30px;">
+        <a href="{% url 'login' %}" style="display: inline-block; background-color: #007bff; color: white; padding: 10px 20px; text-decoration: none; border-radius: 4px;">Go to Login</a>
+    </div>
+</div>
+
+</body>
+</html>

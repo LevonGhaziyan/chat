@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New User Registration</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 0;
+        }
+        .email-container {
+            max-width: 600px;
+            margin: 20px auto;
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+        .content {
+            padding: 30px;
+        }
+        .greeting {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .details-box {
+            background-color: #f9f9f9;
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .detail-item {
+            margin: 10px 0;
+            font-size: 14px;
+        }
+        .detail-label {
+            font-weight: bold;
+            color: #28a745;
+            display: inline-block;
+            width: 140px;
+        }
+        .footer {
+            background-color: #f4f4f4;
+            padding: 20px;
+            text-align: center;
+            font-size: 12px;
+            color: #666;
+            border-top: 1px solid #ddd;
+        }
+        .success-badge {
+            display: inline-block;
+            background-color: #28a745;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+        .info-text {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            border-radius: 4px;
+            padding: 12px;
+            margin: 15px 0;
+            font-size: 14px;
+            color: #155724;
+        }
+    </style>
+</head>
+<body>
+    <div class="email-container">
+        <div class="header">
+            <h1>✅ New User Registration Alert</h1>
+            <p>A new user has completed registration</p>
+        </div>
+        
+        <div class="content">
+            <div class="greeting">
+                Hello Owner,
+            </div>
+            
+            <p>A new user has successfully completed the registration process and verified their email address.</p>
+            
+            <div class="success-badge">Account Created</div>
+            
+            <div class="details-box">
+                <div class="detail-item">
+                    <span class="detail-label">Username:</span>
+                    <span>{{ username }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Email:</span>
+                    <span>{{ email }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Registration Time:</span>
+                    <span>{{ registration_time }}</span>
+                </div>
+            </div>
+            
+            <div class="info-text">
+                <strong>ℹ️ Owner Information:</strong> This is an automated alert to keep you informed about new user registrations in your Chat Application. The user can now log in and access the platform.
+            </div>
+            
+            <p>This is an automated notification. Please do not reply to this email.</p>
+        </div>
+        
+        <div class="footer">
+            <p>&copy; 2024 Chat Application. All rights reserved.</p>
+            <p>If you have any questions, please contact us at support@example.com</p>
+        </div>
+    </div>
+</body>
+</html>

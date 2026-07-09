@@ -5,6 +5,8 @@ from django.shortcuts import render, redirect
 from django.views import View
 
 from ..models import ChatUser
+from ..utils.redis_client import store_registration_data, get_registration_data
+from ..utils.email_verification import send_verification_email, generate_otp
 
 
 class RegisterView(UserPassesTestMixin, View):
@@ -13,8 +15,6 @@ class RegisterView(UserPassesTestMixin, View):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self.context = {}
-        self.chat_user = None
-        self.user = None
 
     def test_func(self):
         return not self.request.user.is_authenticated
@@ -32,10 +32,10 @@ class RegisterView(UserPassesTestMixin, View):
         return render(request, 'register.html')
 
     def post(self, request: HttpRequest) -> HttpResponse:
-        self.username = request.POST.get("username", None)
-        self.email = request.POST.get("email", None)
-        self.password = request.POST.get("password", None)
-        self.password_check = request.POST.get("password_check", None)
+        username = request.POST.get("username", None)
+        email = request.POST.get("email", None)
+        password = request.POST.get("password", None)
+        password_check = request.POST.get("password_check", None)
 
         if not self.username_check():
             self.context["error"] = "Username must contain only letters, numbers, and underscore"
@@ -47,17 +47,39 @@ class RegisterView(UserPassesTestMixin, View):
             self.context["status"] = 403
             return render(request, "register.html", context=self.context, status=self.context["status"])
 
-        if self.password == self.password_check:
-            try:
-                self.user = User.objects.create_user(self.username, self.email, self.password)
-                self.chat_user = ChatUser.objects.create(user=self.user)
-                self.chat_user.save()
-            except Exception as e:
-                self.context["status"] = 403
-                return render(request, "register.html", context=self.context, status=self.context["status"])
-
-            else:
-                return redirect("login")
-        else:
+        if password != password_check:
+            self.context["error"] = "Passwords do not match"
             self.context["status"] = 401
             return render(request, "register.html", context=self.context, status=self.context["status"])
+
+        # Check if username already exists
+        if User.objects.filter(username=username).exists():
+            self.context["error"] = "Username already taken"
+            self.context["status"] = 403
+            return render(request, "register.html", context=self.context, status=self.context["status"])
+
+        try:
+            # Generate OTP
+            otp = generate_otp()
+            
+            # Store registration data in Redis (NOT creating user yet)
+            store_registration_data(
+                email=email,
+                username=username,
+                password_hash=password,  # Will be hashed by Django on user creation
+                otp=otp,
+                ttl=86400  # 24 hours
+            )
+            
+            # Send verification email asynchronously
+            send_verification_email(email, username, otp)
+
+            
+            # Redirect to verification page
+            return redirect(f"/verify-email/?email={email}")
+            
+        except Exception as e:
+            self.context["error"] = f"Registration failed: {str(e)}"
+            self.context["status"] = 500
+            return render(request, "register.html", context=self.context, status=self.context["status"])
+

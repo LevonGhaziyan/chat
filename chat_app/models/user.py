@@ -13,6 +13,7 @@ def profile_image_upload_path(instance, filename):
 class ChatUser(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     profile_image = models.ImageField(upload_to=profile_image_upload_path, null=True, blank=True)
+    email_verified = models.BooleanField(default=False)
 
     history = HistoricalRecords()
 
